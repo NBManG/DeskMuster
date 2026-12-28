@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="Arc-Lighter"/>
+    <property name="title_font" type="string" value="Noto Sans CJK SC Bold 10"/>
+    <property name="button_layout" type="string" value="O|HMC"/>
+    <property name="use_compositing" type="bool" value="false"/>
+    <property name="workspace_count" type="int" value="1"/>
+    <property name="scroll_workspaces" type="bool" value="false"/>
+    <property name="mousewheel_rollup" type="bool" value="false"/>
+    <property name="placement_mode" type="string" value="center"/>
+    <property name="focus_new" type="bool" value="true"/>
+    <property name="activate_action" type="string" value="bring"/>
+    <property name="easy_click" type="string" value="None"/>
+  </property>
+</channel>

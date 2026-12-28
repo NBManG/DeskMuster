@@ -1,0 +1,36 @@
+appId: app.deskmuster.desktop
+productName: DeskMuster
+copyright: DeskMuster
+directories: { output: release, buildResources: build }
+afterPack: ./scripts/notices.ts
+files: ['dist/**', 'package.json', '!node_modules']
+extraResources:
+  - { from: media/demo, to: media/demo }
+  # Run node scripts/parts.mjs first. Packaging verifies the checksums again.
+  - { from: vendor/qemu, to: qemu }
+  - { from: vendor/net, to: net }
+  # Build the guest pack from guest/ at packaging time.
+  - { from: vendor/guest-pack, to: guest-pack }
+electronLanguages: [zh-CN, en-US]
+asar: true
+# Windows loads these native modules from disk.
+asarUnpack: ['dist/native/*']
+npmRebuild: false
+win: { icon: build/icon.ico, executableName: DeskMuster }
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  # The installer assumes the default location. A custom path could overlap the data directory.
+  allowToChangeInstallationDirectory: false
+  installerLanguages: [zh_CN]
+  uninstallDisplayName: DeskMuster
+  artifactName: DeskMuster-${version}-setup.${ext}
+electronFuses:
+  # The backend runs the same executable in Node mode.
+  runAsNode: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+publish: null

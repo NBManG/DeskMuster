@@ -1,0 +1,13 @@
+# Use idle CPU and disk time. Release memory first under pressure.
+[Unit]
+Description=Compile the DeskMuster programs once
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/deskmuster/compile
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+OOMScoreAdjust=900
+PrivateNetwork=yes
+TimeoutStartSec=30min

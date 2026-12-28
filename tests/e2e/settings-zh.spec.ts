@@ -1,0 +1,95 @@
+import type { Page } from '@playwright/test';
+import { expect, talkTo, test } from './app.ts';
+const row = (page: Page, title: string) => page.locator('.task', { hasText: title }).first();
+
+test('Show full Chinese task names while six computers await answers', async ({ start }) => {
+  const { page, app } = await start({ language: 'zh', scene: 'six' });
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setBounds({ x: 0, y: 0, width: 1000, height: 680 }));
+  await expect.poll(() => page.evaluate(() => [innerWidth, innerHeight])).toEqual([1000, 680]);
+  const task = page.locator('.pc .cap:has(.need) > span:not(.need)');
+  await expect(task).toHaveText('比较三家餐厅');
+  await expect.poll(() => task.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test('Switch demo language without rewriting messages or choices', async ({ start }) => {
+  const { page, data } = await start({ scene: 'run', language: 'en' });
+  const before = await talkTo(data);
+  expect(before.settings.language).toBe('en');
+  await expect(row(page, 'Plan seating')).toContainText('After “Plan the visit”');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('button', { name: 'New computer', exact: true }).first().click();
+  await expect(page.locator('#pc-name')).toHaveValue('Office 4');
+  await page.getByRole('radio', { name: 'My own disk image' }).click();
+  await expect(page.getByText('What the image needs')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: /^Language/ }).click();
+  await page.getByRole('menuitemradio', { name: '简体中文' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  expect((await talkTo(data)).talk).toEqual(before.talk);
+  await page.getByRole('button', { name: 'Keep it' }).click();
+  expect((await talkTo(data)).talk.at(-1)?.text).toContain('三家都比');
+  await page.getByRole('button', { name: /^语言/ }).click();
+  await page.getByRole('menuitemradio', { name: 'English' }).click();
+  await expect(page.getByRole('button', { name: /^Language/ })).toBeVisible();
+});
+
+test('Change theme, model and key', async ({ start }) => {
+  const { page, data, app } = await start({ language: 'zh', scene: 'run' });
+  await page.getByRole('button', { name: '设置' }).click();
+  await page.getByRole('button', { name: /^操作电脑：/ }).click();
+  await expect(page.getByRole('textbox', { name: /搜索，或输入模型名/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^外观/ }).click();
+  await page.getByRole('menuitemradio', { name: '深色' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await app.evaluate(({ nativeTheme }) => nativeTheme.themeSource)).toBe('dark');
+  await page.getByRole('button', { name: /^队长：/ }).click();
+  await page.getByRole('menuitemradio', { name: 'GLM 5.4' }).click();
+  await expect.poll(async () => (await talkTo(data)).models.boss).toBe('openrouter:z-ai/glm-5.4');
+  await page.getByRole('button', { name: /^队长的服务商/ }).click();
+  await page.getByRole('menuitemradio', { name: /Anthropic/ }).click();
+  const search = page.getByRole('textbox', { name: /搜索，或输入模型名/ });
+  await expect(search).toBeFocused();
+  await expect(page.getByRole('menuitemradio', { name: 'GLM 5.4' })).toHaveCount(0);
+  expect((await talkTo(data)).models.boss).toBe('openrouter:z-ai/glm-5.4');
+  await expect(page.locator('.model-status').first()).toContainText('这家还没有用真的 key 试过');
+  await expect(page.locator('.model-status').last()).not.toContainText('真的 key');
+  await search.fill('my-model');
+  await search.press('Enter');
+  await expect.poll(async () => (await talkTo(data)).models.boss).toBe('anthropic:my-model');
+  await page.getByRole('button', { name: /^队长：/ }).click();
+  await page.getByRole('menuitemradio', { name: 'Claude Opus 5.6' }).click();
+  await page.getByRole('button', { name: /^队长：/ }).click();
+  await page.getByRole('menuitem', { name: '移除“my-model”' }).click();
+  await expect(page.getByRole('menuitemradio', { name: 'my-model' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^队长的服务商/ }).click();
+  await page.getByRole('menuitemradio', { name: /OpenAI/ }).click();
+  await expect(page.locator('#key-openai')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#key-openai')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '设置' })).toBeVisible();
+  await page.getByRole('button', { name: '更换，OpenRouter 的 key' }).click();
+  await page.keyboard.type('bad-key-000');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.grp .p').first()).toContainText('不能用');
+  await page.getByRole('button', { name: /^语言/ }).click();
+  await page.getByRole('menuitemradio', { name: 'English' }).click();
+  const catalogs = (await talkTo(data)).catalogs;
+  const sample = catalogs.anthropic!.models[0]!;
+  catalogs.anthropic!.models.push(...Array.from({ length: 500 }, (_, i) => ({ ...sample, name: 'Sample ' + i, upstream: 'sample-' + i, id: 'anthropic:sample-' + i })));
+  await app.evaluate(({ BrowserWindow }, catalogs) => BrowserWindow.getAllWindows()[0]!.webContents.send('update', { catalogs }), catalogs);
+  await page.getByRole('button', { name: /^Captain,/ }).click();
+  const find = page.getByRole('textbox', { name: /Search or enter/ });
+  await find.fill('sample-499');
+  await expect(page.getByRole('menuitemradio', { name: 'Sample 499' })).toBeVisible();
+  await expect(page.getByRole('menuitemradio', { name: 'Sample 1', exact: true })).toHaveCount(0);
+});
+
+test('Keep the Chinese provider note on one line', async ({ start, fake }) => {
+  const { page } = await start({ language: 'zh', fake });
+  const note = page.getByText('一个 key 能用各家模型，只保存在 Windows 凭据管理器里。');
+  await expect(note).toBeVisible();
+  expect(await note.evaluate(el => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))).toBeLessThan(1.5);
+});

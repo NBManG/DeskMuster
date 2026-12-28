@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=表格
+Comment=LibreOffice Calc
+Exec=libreoffice --calc
+Icon=libreoffice-calc
+Path=/home/user/work
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+NoDisplay=false

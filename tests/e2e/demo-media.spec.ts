@@ -1,0 +1,30 @@
+import { expect, forward, talkTo, test } from './app.ts';
+
+test('the English visit demo loads guest screens and opens the itinerary', async ({ start }) => {
+  const { page, data } = await start({ language: 'en', scene: 'idle' });
+  const screens = page.locator('.pc img[src^="app://media/en/screens/"]');
+  await expect(screens).toHaveCount(3);
+  await page.locator('.demo-chip').click();
+  await page.getByRole('button', { name: 'Fill in a sample task' }).click();
+  await expect(page.locator('.chip')).toContainText('Guests.xlsx');
+  await page.locator('.box textarea').press('Enter');
+  await expect(page.locator('.task')).toHaveCount(4);
+  await forward(data, 23);
+  await expect(page.locator('.pc img[src$="/writer-half.webp"]')).toBeVisible();
+  await expect(page.locator('.pc img[src$="/calc.webp"]')).toBeVisible();
+  await expect(page.locator('.pc img[src$="/web.webp"]')).toBeVisible();
+  await forward(data, 25);
+  await expect(page.locator('.task.need')).toContainText('Harvest Kitchen requires a $500 deposit.');
+  await page.getByRole('button', { name: 'Leave it out', exact: true }).click();
+  await expect(page.locator('.task.need')).toHaveCount(0);
+  await forward(data, 60);
+  await expect(page.locator('.card')).toHaveCount(4);
+  await expect(page.locator('.said p span')).toHaveText('All 4 tasks are done.');
+  await expect(page.locator('.results')).toContainText('Book Riverside');
+  await page.locator('.card', { hasText: 'Itinerary.docx' }).click();
+  await expect(page.locator('.solo img[src="app://media/en/pages/plan.webp"]')).toBeVisible();
+  await expect(page.locator('.solo .cap > span')).toHaveText('Seven stops with no overlaps');
+  await expect(page.locator('.task.open h6')).toHaveCount(0);
+  await talkTo(data, 'setSettings', { language: 'zh' });
+  await expect(page.locator('.solo img[src="app://media/pages/plan.webp"]')).toBeVisible();
+});

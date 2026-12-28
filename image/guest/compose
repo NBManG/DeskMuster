@@ -1,0 +1,2 @@
+# Empty on purpose. Typed characters arrive as they are: the usual table joins or splits some of them, and GTK's own
+# table compares only 16 bits, so that it takes small punctuation such as U+FE50 for a dead accent key.

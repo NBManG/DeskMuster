@@ -1,0 +1,54 @@
+DeskMuster third-party notices
+
+The Apache-2.0 license in LICENSE applies to the original DeskMuster work.
+The following components keep their own licenses and copyright notices.
+
+Guest software
+
+NVIDIA-Labs Open Computer Agent (NOCA) v0.0.2, Apache-2.0
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+https://github.com/NVIDIA/NOCA/tree/0807956d52a0da2664259973ceb5d1e9122dd00f
+
+The guest build fetches this revision. Its LICENSE, NOTICE and third-party
+notices are included in the compressed image inventory under native/licenses/.
+scripts/image-notices.py collects the Python and Debian package versions,
+corresponding source references and license texts from the build inputs.
+Debian packages also provide copyright files under /usr/share/doc in the guest.
+See image/README.md for the kernel module patch and build instructions.
+
+Desktop application
+
+- Electron (MIT) and Chromium components. See LICENSE.electron.txt and
+  LICENSES.chromium.html in the installed application.
+- Pi (MIT). See native/licenses/pi.txt.
+- IBM Plex Sans SC (SIL Open Font License 1.1). See src/ui/fonts/OFL.txt.
+- Lucide (ISC) and Feather (MIT). See src/ui/lucide-LICENSE.txt.
+- React, React DOM, Scheduler, TanStack Virtual, Marked and pngjs.
+  scripts/notices.ts collects the bundled versions and their license texts.
+- Windows native modules and installer tooling. See native/licenses/ for
+  Zig, MinGW and NSIS notices.
+
+Virtualization and networking
+
+- QEMU and qemu-img. See https://www.qemu.org/ and docs/qemu-build.md
+  for the build inputs, licenses and corresponding source archive.
+- Microsoft quicksand-net. See https://github.com/microsoft/quicksand.
+  The network package includes its license and third-party notices.
+
+Demo screenshots and sample documents
+
+See docs/demo-media.md for the desktop software shown in the screenshots,
+the sample data and the sources of the wallpapers.
+
+Redistribution
+
+The Windows package includes THIRD-PARTY-NOTICES with the notices for the
+actual build. Keep upstream notices with redistributed components. Consult
+docs/licenses.md for the release checks and corresponding source materials.
+package-lock.json records development dependencies as well as runtime code.
+
+Community documents
+
+CODE_OF_CONDUCT.md adapts Contributor Covenant 2.1, CC BY 4.0.
+https://www.contributor-covenant.org/version/2/1/code_of_conduct/
+https://creativecommons.org/licenses/by/4.0/

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-terminal" version="1.0">
+  <property name="misc-default-geometry" type="string" value="100x28"/>
+  <property name="misc-show-unsafe-paste-dialog" type="bool" value="false"/>
+  <property name="misc-confirm-close" type="bool" value="false"/>
+  <property name="font-name" type="string" value="Noto Sans Mono CJK SC 11"/>
+  <property name="color-background" type="string" value="#1c2b33"/>
+  <property name="color-foreground" type="string" value="#e6eeee"/>
+</channel>

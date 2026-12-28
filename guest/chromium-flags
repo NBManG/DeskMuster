@@ -1,0 +1,6 @@
+# One browser for the user, NOCA's browser controller and our approval check: same profile, one local debugging port.
+# There is no graphics card. WebGL is drawn by the processor with Mesa, which the image has, and only WebGL: everything else on a page goes the way of --disable-gpu.
+# Not --enable-unsafe-swiftshader, that one leaves the graphics process without its sandbox. The sandbox only starts while the process has a single thread, so Mesa must not
+# make any: LP_NUM_THREADS=0, no shader cache, and gl instead of gl-egl, where it starts one later and is ended for it. tests/gpu_test.py asks Chromium itself.
+export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=0 MESA_SHADER_CACHE_DISABLE=true
+export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --no-sandbox --no-first-run --no-default-browser-check --use-angle=gl --ignore-gpu-blocklist --disable-gpu-compositing --disable-gpu-rasterization --disable-accelerated-2d-canvas --disable-background-networking --password-store=basic --lang=zh-CN --window-size=1440,870 --user-data-dir=/home/user/.config/chromium-desk --remote-debugging-address=127.0.0.1 --remote-debugging-port=35427 --remote-allow-origins=http://127.0.0.1:35427 --force-renderer-accessibility=complete --hide-crash-restore-bubble"

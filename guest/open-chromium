@@ -1,0 +1,11 @@
+#!/bin/sh
+# The controller and the desktop use the same private profile and loopback debugging port.
+set -ef
+[ "$#" -gt 0 ] || set -- about:blank
+browser=$(/usr/bin/python3 -IB /opt/noca-kit/guest/dm_machine.py)
+if [ "$browser" = /usr/bin/chromium ]; then
+  exec /usr/bin/chromium "$@"
+fi
+CHROMIUM_FLAGS=""
+. /etc/chromium.d/deskmuster
+exec "$browser" $CHROMIUM_FLAGS "$@"

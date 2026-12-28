@@ -1,0 +1,13 @@
+#!/bin/sh
+# Without swap, repeated eviction of executable pages can stall the desktop.
+# Keep cold pages in compressed RAM to avoid disk I/O.
+# Reclaim a process if the kernel cannot retain even the last second of working data.
+all=$(sed -n 's/^MemTotal: *\([0-9]*\) kB/\1/p' /proc/meminfo)
+if ! grep -q zram /proc/swaps && modprobe zram num_devices=1; then
+  echo lz4 > /sys/block/zram0/comp_algorithm
+  echo "$((all * 3 / 4))K" > /sys/block/zram0/disksize && mkswap -q /dev/zram0 && swapon -p 100 /dev/zram0
+fi
+echo 0 > /proc/sys/vm/page-cluster      # Read-ahead does not help with compressed RAM
+echo 120 > /proc/sys/vm/swappiness
+echo 1000 > /sys/kernel/mm/lru_gen/min_ttl_ms
+exit 0

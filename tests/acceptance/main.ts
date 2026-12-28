@@ -1,0 +1,22 @@
+import { appendFileSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { fakeParts } from '../../src/backend/fake/index.ts';
+import { need, realParts } from '../../src/backend/parts.ts';
+import { RealBackend } from '../../src/backend/real/real.ts';
+import { WindowsSecrets } from '../../src/backend/secrets/windows.ts';
+import { serve } from '../../src/backend/server.ts';
+import { passOn } from '../../src/wire/launch.ts';
+import { hooked, type Rule } from './hooks.ts';
+
+declare const COMMIT: string;
+const data = need('DESKMUSTER_DATA'), keeper = need('DESKMUSTER_KEEPER'), from = process.env.DESKMUSTER_KEY_FROM;
+passOn();
+const log = join(data, 'hooks.jsonl');
+const note = (row: Record<string, unknown>) => { appendFileSync(log, `${JSON.stringify({ at: new Date().toISOString(), commit: COMMIT, ...row })}\n`); };
+const parts = process.env.DESKMUSTER_BACKEND === 'fake' ? fakeParts(need('DESKMUSTER_FAKE'), data) : realParts(data, keeper);
+const rules = JSON.parse(readFileSync(need('DESKMUSTER_HOOKS'), 'utf8')) as Rule[];
+const backend = new RealBackend({ data, ...parts, hands: hooked(parts.hands, rules, note, join(data, 'reads')), borrow: () => from ? WindowsSecrets.borrow(from) : Promise.resolve(null) });
+note({ started: rules.length });
+const leave = () => { rmSync(join(data, 'backend.json'), { force: true }); process.exit(0); };
+await serve(backend, data, leave);
+backend.run();

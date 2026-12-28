@@ -1,0 +1,4 @@
+.prefs .update-switch{flex:none;width:34px;height:20px;border-radius:12px;background:var(--ink-3);margin-left:16px;padding:3px}
+.prefs .update-switch::before{content:'';display:block;width:14px;height:14px;border-radius:50%;background:var(--canvas)}
+.prefs .update-switch[aria-checked=true]{background:var(--done)}
+.prefs .update-switch[aria-checked=true]::before{transform:translateX(14px)}

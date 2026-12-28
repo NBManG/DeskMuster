@@ -1,0 +1,77 @@
+#!/usr/bin/python3 -IB
+"""Cache bytecode as root so desktop programs cannot change it.
+
+Compile guest modules and the dependencies in compile.list. Check libraries by size and timestamp.
+Check guest modules by content because an update can preserve both size and timestamp.
+Sync each temporary file before renaming it. If space runs low, Python can still load the source."""
+import ctypes
+import importlib.util
+import os
+from pathlib import Path
+import py_compile
+import struct
+import sys
+
+KIT = Path(sys.argv[1] if len(sys.argv) > 1 else '/opt/noca-kit')
+LIST = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).with_name('compile.list')
+ROOM = int(os.environ.get('ROOM', 500 << 20))   # Minimum free space
+NEW, BATCH = '.deskmuster-new', 200
+HASHED, TIMED = py_compile.PycInvalidationMode.CHECKED_HASH, py_compile.PycInvalidationMode.TIMESTAMP
+
+
+def good(source, kept, hashed):
+    """Is the bytecode current for this source file?"""
+    try:
+        with open(kept, 'rb') as file:
+            head = file.read(16)
+        if head[:4] != importlib.util.MAGIC_NUMBER or len(head) < 16:
+            return False
+        if hashed:
+            return head[4:8] == b'\3\0\0\0' and head[8:] == importlib.util.source_hash(source.read_bytes())
+        info = source.stat()
+        return head[4:] == struct.pack('<III', 0, int(info.st_mtime) & 0xffffffff, info.st_size & 0xffffffff)
+    except OSError:
+        return False
+
+
+def main():
+    os.umask(0o022)
+    names = [n for n in LIST.read_text().split('\n') if n.endswith('.py') and not n.startswith('/') and '..' not in n.split('/')]
+    files = [(p, True) for p in sorted((KIT / 'guest').glob('*.py'))] + [(KIT / n, False) for n in names if (KIT / n).is_file()]
+    todo = [(p, Path(importlib.util.cache_from_source(str(p), optimization='')), h) for p, h in files]
+    for folder in {k.parent for _, k, _ in todo}:   # Clean up interrupted writes
+        for old in folder.glob('*' + NEW):
+            old.unlink()
+    todo = [t for t in todo if not good(*t)]
+    disk, libc, done = os.open(KIT, os.O_RDONLY), ctypes.CDLL(None, use_errno=True), 0
+
+    def settle():
+        if libc.syncfs(disk):
+            raise OSError(ctypes.get_errno(), 'syncfs')
+    for at in range(0, len(todo), BATCH):
+        made = []
+        try:
+            space = os.statvfs(KIT)
+            if space.f_bavail * space.f_frsize < ROOM:
+                raise OSError(28, 'little room on the disk')
+            for source, kept, hashed in todo[at:at + BATCH]:
+                fresh = kept.with_name(kept.name + NEW)
+                made.append((fresh, kept))
+                try:
+                    py_compile.compile(str(source), str(fresh), str(source), doraise=True, invalidation_mode=HASHED if hashed else TIMED)
+                except (py_compile.PyCompileError, UnicodeError):   # Let Python report the error at import time
+                    made.pop()
+            settle()
+            for fresh, kept in made:
+                fresh.rename(kept)
+            done += len(made)
+        except OSError as error:
+            for fresh, _ in made:
+                fresh.unlink(missing_ok=True)
+            print(f'stopped: {error}, {done} of {len(todo)} compiled')
+            return
+    settle()
+    print(f'{done} compiled, {len(files) - len(todo)} were good')
+
+
+main()

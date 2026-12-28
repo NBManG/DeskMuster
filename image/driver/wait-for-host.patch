@@ -1,0 +1,20 @@
+--- a/drivers/gpu/drm/virtio/virtgpu_plane.c
++++ b/drivers/gpu/drm/virtio/virtgpu_plane.c
+@@ -177,7 +177,7 @@
+ 					      width, height, objs,
+ 					      vgplane_st->fence);
+ 		virtio_gpu_notify(vgdev);
+-		dma_fence_wait_timeout(&vgplane_st->fence->f, true,
++		dma_fence_wait_timeout(&vgplane_st->fence->f, false,
+ 				       msecs_to_jiffies(50));
+ 	} else {
+ 		virtio_gpu_cmd_resource_flush(vgdev, bo->hw_res_handle, x, y,
+@@ -280,7 +280,7 @@
+ 
+ 	drm_gem_plane_helper_prepare_fb(plane, new_state);
+ 
+-	if (!bo || (plane->type == DRM_PLANE_TYPE_PRIMARY && !bo->guest_blob))
++	if (!bo || (plane->type == DRM_PLANE_TYPE_PRIMARY && !bo->guest_blob && !bo->dumb))
+ 		return 0;
+ 
+ 	if (bo->dumb) {

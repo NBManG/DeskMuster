@@ -1,0 +1,15 @@
+{
+  "what": "Supported initrd digests share the init-bottom order below. Changes to shipped files require a new image. The guest pack can update Chromium flags.",
+  "initrd": {
+    "a15c70eb736254016875549ad62bdb925e50bdbc5db5452a833aec5fc44ad007": "20261226-6 through 20261227-9",
+    "cb97ee21954d41e02824b6f6f3ba177c134130e3c4b7596c5e99e13ec1d0bc24": "20261228-1 and 20261228-1-test",
+    "a2a6a5fa2eee073e06d81c0d78f1993e04d66e4e32f1d6eee353321dd5f7c8c1": "20261228-2 and 20261228-2-test"
+  },
+  "order": [
+    "/scripts/init-bottom/udev \"$@\"",
+    "[ -e /conf/param.conf ] && . /conf/param.conf"
+  ],
+  "shipped": {
+    "install-vm.sh": "1bf2d50b4205ff9eebe32ae47bf6cd11aafbc80df2e4ca22391b588ac2c414c1"
+  }
+}

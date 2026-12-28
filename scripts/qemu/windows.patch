@@ -1,0 +1,28 @@
+--- a/meson.build
++++ b/meson.build
+@@ -1142,10 +1142,12 @@
+   if gio.found()
+     gdbus_codegen = find_program('gdbus-codegen',
+                                  required: get_option('gio'))
+-    gio_unix = dependency('gio-unix-2.0', required: get_option('gio'),
+-                          method: 'pkg-config')
+-    gio = declare_dependency(dependencies: [gio, gio_unix],
+-                             version: gio.version())
++    if host_os != 'windows'
++      gio_unix = dependency('gio-unix-2.0', required: get_option('gio'),
++                            method: 'pkg-config')
++      gio = declare_dependency(dependencies: [gio, gio_unix],
++                               version: gio.version())
++    endif
+   endif
+ endif
+ if gdbus_codegen.found() and get_option('cfi')
+@@ -1761,7 +1763,7 @@
+   endif
+ endif
+ dsound = not_found
+-if not get_option('dsound').auto() or (host_os == 'windows' and have_system)
++if get_option('dsound').enabled() or (get_option('dsound').auto() and host_os == 'windows' and have_system)
+   if cc.has_header('dsound.h')
+     dsound = declare_dependency(link_args: ['-lole32', '-ldxguid'])
+   endif

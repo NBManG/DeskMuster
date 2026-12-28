@@ -1,0 +1,18 @@
+{
+  "header": "页眉：",
+  "footer": "页脚：",
+  "footnote": "脚注：",
+  "comment": "批注：",
+  "notes": "备注 ",
+  "slide": "第 ",
+  "page": " 页",
+  "layout": "\n\n版面上另有：\n",
+  "sheet": "工作表“{}”",
+  "hidden": "（隐藏）",
+  "cell_comment": "{} 的批注：{}",
+  "row": "行: ",
+  "formula_count": "这张表有 {} 格是公式：",
+  "more": "；其余的没有列出",
+  "no_formulas": "这张表没有用公式",
+  "drawing": "图里的文字："
+}

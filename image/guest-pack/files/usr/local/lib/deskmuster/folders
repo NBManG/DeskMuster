@@ -1,0 +1,13 @@
+#!/bin/sh
+# Create missing Chinese XDG folders as the desktop user before starting Xfce.
+cd "$HOME" || exit 0
+for d in 下载 文档 图片 桌面; do [ -e "$d" ] || [ -L "$d" ] || mkdir "$d"; done
+# Set Chinese bookmarks and paths once. Preserve later edits, including removed bookmarks.
+dirs=.config/user-dirs.dirs marks=.config/gtk-3.0/bookmarks
+grep -qxF 'XDG_DOWNLOAD_DIR="$HOME"' "$dirs" 2>/dev/null || exit 0
+mkdir -p .config/gtk-3.0
+{ [ ! -s "$marks" ] || cat "$marks"; for d in '%E4%B8%8B%E8%BD%BD 下载' '%E6%96%87%E6%A1%A3 文档' '%E5%9B%BE%E7%89%87 图片'; do
+  grep -qF "file://$HOME/${d% *}" "$marks" 2>/dev/null || echo "file://$HOME/$d"; done; } > "$marks.new" && mv -f "$marks.new" "$marks"
+sed -e 's#^XDG_DOWNLOAD_DIR="$HOME"$#XDG_DOWNLOAD_DIR="$HOME/下载"#' -e 's#^XDG_PICTURES_DIR="$HOME"$#XDG_PICTURES_DIR="$HOME/图片"#' \
+  -e 's#^XDG_DOCUMENTS_DIR="$HOME\(/work\)\{0,1\}"$#XDG_DOCUMENTS_DIR="$HOME/文档"#' "$dirs" > "$dirs.new" && mv -f "$dirs.new" "$dirs"
+exit 0

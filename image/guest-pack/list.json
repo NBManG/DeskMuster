@@ -1,0 +1,39 @@
+{
+  "what": "Install top-level guest files in home except those in left. Copy files from the guest pack with the listed modes. Generate Chromium flags as in install-vm.sh. Never write to /home.",
+  "home": "/opt/noca-kit/guest",
+  "left": ["README.md", "fetch.sh", "install-vm.sh", "chromium-flags"],
+  "also": { "office_files.py": ["/usr/local/lib/python3.13/dist-packages/office_files.py"] },
+  "flags": { "from": "chromium-flags", "to": "/etc/chromium.d/deskmuster" },
+  "files": {
+    "/etc/systemd/system/deskmuster-memory.service": "644",
+    "/etc/systemd/system/deskmuster-compile.service": "644",
+    "/etc/systemd/system/deskmuster-compile.timer": "644",
+    "/etc/systemd/system/deskmuster.service.d/compile.conf": "644",
+    "/usr/local/lib/deskmuster/compile.list": "644",
+    "/usr/local/lib/deskmuster/compile": "755",
+    "/usr/local/lib/deskmuster/uncompile": "755",
+    "/etc/systemd/system/desktop.service.d/memory.conf": "644",
+    "/etc/systemd/system/deskmuster.service.d/memory.conf": "644",
+    "/etc/systemd/system/user@.service.d/memory.conf": "644",
+    "/usr/local/lib/deskmuster/memory": "755",
+    "/etc/systemd/system/desktop.service.d/folders.conf": "644",
+    "/etc/chromium/policies/managed/deskmuster.json": "644",
+    "/usr/local/lib/deskmuster/folders": "755"
+  },
+  "english": {
+    "/etc/default/locale": "locale",
+    "/etc/locale.conf": "locale",
+    "/etc/systemd/system/desktop.service.d/language.conf": "language.conf",
+    "/etc/systemd/system/deskmuster.service.d/language.conf": "language.conf",
+    "/etc/chromium/policies/recommended/deskmuster.json": "search.json",
+    "/usr/share/deskmuster/start.html": "start.html",
+    "/usr/local/lib/deskmuster/trust.py": "trust.py",
+    "/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml": "panel",
+    "/usr/share/applications/deskmuster-files.desktop": "Files",
+    "/usr/share/applications/deskmuster-calc.desktop": "Calc",
+    "/usr/share/applications/deskmuster-writer.desktop": "Writer",
+    "/usr/share/applications/deskmuster-text.desktop": "Text Editor",
+    "/usr/share/applications/deskmuster-web.desktop": "Chromium",
+    "/usr/share/applications/deskmuster-term.desktop": "Terminal"
+  }
+}

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Run between mounting the root and starting systemd. Boot continues even if the update fails.
+[ "$1" = prereqs ] && exit 0
+r=${rootmnt:-/root}
+# /proc is still on the initramfs side of the chroot.
+language=zh zone=
+set -f
+if IFS= read -r args < /proc/cmdline; then
+  for word in $args; do
+    case "$word" in
+      dm.language=en) language=en;;
+      dm.timezone=*) zone=${word#dm.timezone=};;
+    esac
+  done
+fi
+# A full pack appended by the keeper supersedes the copy in the image.
+# The built-in copy sets up a fresh desktop only. Never roll back a later update.
+if [ "$(cat /guest-pack/version)" = desktop ]; then
+  [ "$language" = en ] || exit 0
+  [ ! -e "$r/etc/deskmuster/desktop" ] && [ ! -e "$r/opt/noca-kit/guest/pack.txt" ] || exit 0
+fi
+if mount -o bind /guest-pack "$r/run"; then
+  said=$(chroot "$r" /usr/bin/timeout 20 /bin/sh /run/run "$language" "$zone" 2>&1) || said="${said:-update did not finish}"
+  umount "$r/run"
+else said='old: no mount'; fi
+echo "deskmuster-pack: $said" > "$r/dev/ttyS0"
+exit 0

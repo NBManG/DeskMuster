@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>Static page</title>
+<!-- For "only watching": stands still for 30 s, scrolls by itself for 2.5 s, and so on. The three strips with the frame number are those of
+     scroll.html. A fourth, 24 pixels below the top, carries the time of this machine's clock in ms, modulo 65536: when the last scrolling began,
+     or when the last key came in. Keys tell the measuring program the difference between the two clocks; each one starts the 30 s again. -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+canvas{position:fixed;left:0;z-index:2;display:block}#m{top:0}#m2{top:calc(50% - 8px)}#m3{bottom:0}
+#at{top:24px}#t{position:absolute;left:0;right:0;top:0;padding:24px 60px;font:15px/1.8 sans-serif;will-change:transform}
+h2{font-size:20px} img{width:100%} .b{display:inline-block;width:18%;height:90px;margin:6px 1% 6px 0;border-radius:6px}</style>
+<canvas id=m width=272 height=16></canvas><canvas id=m2 width=272 height=16></canvas><canvas id=m3 width=272 height=16></canvas><canvas id=at width=272 height=16></canvas><div id=t></div>
+<script>
+const speed=8, STILL=30000, MOVE=2500;
+const s='At nine this morning, the team checked the December order. The paper, ink and folders matched the warehouse records. The quick brown fox jumps over the lazy dog 0123456789. ';
+let h='';for(let i=0;i<60;i++)h+=`<h2>Section ${i+1} Sample text</h2><p>${s.repeat(4)}</p>`+(i%3?'':[0,1,2,3,4].map(k=>`<span class=b style="background:linear-gradient(${k*40}deg,hsl(${i*37+k*50},70%,60%),hsl(${i*53},60%,40%))"></span>`).join(''));
+t.innerHTML=h; const strips=[m,m2,m3].map(x=>x.getContext('2d')), clock=at.getContext('2d'); let n=0,y=0,until=0,next=0;
+function draw(list,v){const b=[1,0];for(let i=15;i>=0;i--)b.push(v>>i&1);for(let i=15;i>=0;i--)b.push(1-(v>>i&1));
+ for(const c of list)b.forEach((x,i)=>{c.fillStyle=x?'#fff':'#000';c.fillRect(i*8,0,8,16)})}
+const now=()=>Math.round(performance.timeOrigin+performance.now())&65535;
+const wait=()=>{clearTimeout(next);next=setTimeout(()=>requestAnimationFrame(go),STILL)};
+function go(at){if(!until){until=at+MOVE;draw([clock],now())}
+ n=(n+1)&65535;y+=speed;if(y>t.offsetHeight-innerHeight)y=0;t.style.transform=`translateY(${-y}px)`;draw(strips,n);
+ if(at<until)requestAnimationFrame(go);else{until=0;wait()}}
+addEventListener('keydown',()=>{if(until)return;n=(n+1)&65535;draw(strips,n);draw([clock],now());wait()});
+draw(strips,0);draw([clock],0);wait();
+</script>

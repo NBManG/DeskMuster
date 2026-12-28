@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=文档
+Comment=LibreOffice Writer
+Exec=libreoffice --writer
+Icon=libreoffice-writer
+Path=/home/user/work
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+NoDisplay=false

@@ -1,0 +1,126 @@
+{
+  "qemu": {
+    "url": "https://download.qemu.org/qemu-11.2.0.tar.xz",
+    "sha256": "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5"
+  },
+  "signature": {
+    "url": "https://download.qemu.org/qemu-11.2.0.tar.xz.sig",
+    "sha256": "8995b1b04ef22ff6e0e24a2ac7dd82299549dae74491b75f82e3af6de47fc62d"
+  },
+  "compiler": {
+    "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz",
+    "sha256": "7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be",
+    "source": "https://github.com/mstorsjo/llvm-mingw/tree/20261215"
+  },
+  "ninja": {
+    "url": "https://files.pythonhosted.org/packages/ed/de/0e6edf44d6a04dabd0318a519125ed0415ce437ad5a1ec9b9be03d9048cf/ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "sha256": "fb46acf6b93b8dd0322adc3a4945452a4e774b75b91293bafcc7b7f8e6517dfa",
+    "source": "https://github.com/ninja-build/ninja/tree/v1.13.0"
+  },
+  "msys2": {
+    "gettext-runtime": {
+      "version": "1.0-2",
+      "binary": {
+        "url": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-gettext-runtime-1.0-2-any.pkg.tar.zst",
+        "sha256": "2efe8844b5d249bddc2f12f83e9b00f08d47f4e338606ad25c8562a49e14d69f"
+      },
+      "source": {
+        "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gettext-1.0-2.src.tar.zst",
+        "sha256": "e4a6f83ff683db86611d31aeca2f5299c2faf28ad2ca6ff35ceb6a3e8e2c5a67"
+      }
+    },
+    "glib2": {
+      "version": "2.90.3-2",
+      "binary": {
+        "url": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-glib2-2.90.3-2-any.pkg.tar.zst",
+        "sha256": "57b9a4ec81c0dff5ce9881d639fee455f8c9304496ba0cda2945aad30ce166a9"
+      },
+      "source": {
+        "url": "https://repo.msys2.org/mingw/sources/mingw-w64-glib2-2.90.3-2.src.tar.zst",
+        "sha256": "d9883f22598ed0732ab05ee57dc9600fc70e191c69dce3ff0b7e96bb5ad35539"
+      }
+    },
+    "libffi": {
+      "version": "3.8.3-1",
+      "binary": {
+        "url": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libffi-3.8.3-1-any.pkg.tar.zst",
+        "sha256": "854c20a5567c631a2b8535e4cadef0a34ac2e7cd01e71dcc3101eec7f915f5ad"
+      },
+      "source": {
+        "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libffi-3.8.3-1.src.tar.zst",
+        "sha256": "3739a70984138b1c3e87672d43320de2d7363f89f6d857c1fdf51786f7f64e42"
+      }
+    },
+    "libiconv": {
+      "version": "1.19.1-1",
+      "binary": {
+        "url": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst",
+        "sha256": "8d16ca846553838f36ea4098dc543e0261bc248f77228d6765f3419a2dfd48da"
+      },
+      "source": {
+        "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libiconv-1.19.1-1.src.tar.zst",
+        "sha256": "ed46bb1b524ad9bd9d843091bf7b18ab23e5cd21fef6de743c8c943bdc11dabe"
+      }
+    },
+    "libwinpthread": {
+      "version": "14.0.0.r777.g38da246f8-2",
+      "binary": {
+        "url": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libwinpthread-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
+        "sha256": "efa4606076def1de5c1da2da34fe1e7a3bd9b0332d0db9e019ee48efc915c417"
+      },
+      "source": {
+        "url": "https://repo.msys2.org/mingw/sources/mingw-w64-winpthreads-14.0.0.r777.g38da246f8-2.src.tar.zst",
+        "sha256": "7d9ae822487749732b49471da08490e239f3d690ff23faf6e18fe4faa5913c7a"
+      }
+    },
+    "pcre2": {
+      "version": "10.50-2",
+      "binary": {
+        "url": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-pcre2-10.50-2-any.pkg.tar.zst",
+        "sha256": "5a18722c26a3b6ec4a133b9df8501c334acce02817023492ce2f653dc84f1fe7"
+      },
+      "source": {
+        "url": "https://repo.msys2.org/mingw/sources/mingw-w64-pcre2-10.50-2.src.tar.zst",
+        "sha256": "b0f7d8e35e348dae41eca74ac31b98cf68eac55393c594ed1cd812710d57d9cc"
+      }
+    },
+    "pixman": {
+      "version": "0.46.4-3",
+      "binary": {
+        "url": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-pixman-0.46.4-3-any.pkg.tar.zst",
+        "sha256": "1104bac77fb10bba4ddfd83c6220149e0a7e56127f9f57c7946c2d0299c9b8a3"
+      },
+      "source": {
+        "url": "https://repo.msys2.org/mingw/sources/mingw-w64-pixman-0.46.4-3.src.tar.zst",
+        "sha256": "2661cb135a6448f6d594e4642a643b2dec6fa0d773ac046aa786987a719160ed"
+      }
+    },
+    "zlib": {
+      "version": "1.4-3",
+      "binary": {
+        "url": "https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-zlib-1.4-3-any.pkg.tar.zst",
+        "sha256": "7aa94952f051c8fc18af1d0eb893f29935fba83fc9f1a5dc7714e77ad64dac0d"
+      },
+      "source": {
+        "url": "https://repo.msys2.org/mingw/sources/mingw-w64-zlib-1.4-3.src.tar.zst",
+        "sha256": "eb1622b2b3d51f1f9e9ad763a681338730a2a2b8c1adafdd4f3a5bd5388dca65"
+      }
+    }
+  },
+  "runtimeSources": [
+    {
+      "url": "https://codeload.github.com/mstorsjo/llvm-mingw/tar.gz/refs/tags/20261215",
+      "file": "llvm-mingw-20261215.tar.gz",
+      "sha256": "cbdca5d38ce3538351244668ede36b9000f3a09b8b38c51a17840c813db4dd1c"
+    },
+    {
+      "url": "https://codeload.github.com/mingw-w64/mingw-w64/tar.gz/6bbf64ca2c67b4571e8bd46024f6cdfe2f9c4875",
+      "file": "mingw-w64-6bbf64ca2c67b4571e8bd46024f6cdfe2f9c4875.tar.gz",
+      "sha256": "923b77197fc91a1e16eac5130d64fb205af626bc55e469b0038cfca4b7662e04"
+    },
+    {
+      "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/llvm-project-23.1.8.src.tar.xz",
+      "sha256": "3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433"
+    }
+  ]
+}

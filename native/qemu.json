@@ -1,0 +1,26 @@
+{
+ "version": "11.2.0",
+ "from": "https://download.qemu.org/qemu-11.2.0.tar.xz",
+ "sha256": "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5",
+ "files": {
+  "COPYING": "dd3ce02338c3a48abb6ba59b48809f7108a8bd242cb0cc8be90daafa30707c28",
+  "COPYING.LIB": "31c90ce76b6f5aab90a205851e71d5c27e31c0aa3d7017a4383b98a6fe3f1faa",
+  "VERSION": "3526d874c7f95a2f3dd35c980afbd2fe166f1a181bf3ec02f101df8a9ec0d8ca",
+  "libffi-8.dll": "0d2a863ca11914336432a091cfab572b72f651b359ea5084ca06431198eea480",
+  "libgio-2.0-0.dll": "ac2584f0a6e290d4ee9cd1760b0f388ce3f7ca7a9634c9ba022756b8fd11553b",
+  "libglib-2.0-0.dll": "57dfc68c676183e3547bb17ef2ea9b43dca4e8deb1da89bd371caab6b9d78060",
+  "libgmodule-2.0-0.dll": "9bc7727bb7fab87cfab2fe68899edef2c7c31a34acddc01c54617282e10e9232",
+  "libgobject-2.0-0.dll": "f558c502613630cc25a44d86fec420e6292834455aa78c017e5fb05d86ffe232",
+  "libiconv-2.dll": "de91a00fc21d31a7a672ab04f44cd86db05d8711e07c873a8d5c57cd4a093d7a",
+  "libintl-8.dll": "01e0e3ce67d126c3190d4d9b91abf73256c2bc7cbf561d9382d7b8b84f7e91a0",
+  "libpcre2-8-0.dll": "a8092339bf66d3a3e6a4d8a7f6968e5c3f25be27ad70e526a2069eae89912066",
+  "libpixman-1-0.dll": "4c5428a02507d443f0f60e6220021f36b4dd0e4288014864891cb5c30526a9a5",
+  "libwinpthread-1.dll": "49bba1a8198c8efe4bbb647edfaa71cb32d67c1570f72bd9a0411a41e6cec171",
+  "libz-1.dll": "c648f09bc7ed68cd92ffb300a43ab2be0c63bcb93cc8be9791ccb86c2c482ea6",
+  "qemu-img.exe": "a7c4a4efe29b70c0700c9075260d100dcd4b25e52f37c1273636d64476459342",
+  "qemu-system-x86_64.exe": "efb2869b9ca77dde1cf97fcda833e63bcc2f77ff1005fd5cda51ca76bcff845a",
+  "share/bios-256k.bin": "ae6f6aa973aaccc143f57aa960fb035fd9de4daee4ad0cd713322f8c259e7650",
+  "share/kvmvapic.bin": "cdf057a71b07e3b52b19cbe210bdefa59250d01a9810b960f7fe1f98eed95a27",
+  "share/linuxboot_dma.bin": "9c49e255340c78fc12e54ed043462bca02fb7fca29b7cfab62ff88a5344b6950"
+ }
+}

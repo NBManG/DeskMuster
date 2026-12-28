@@ -1,0 +1,10 @@
+[Unit]
+Description=DeskMuster memory settings
+DefaultDependencies=no
+After=systemd-modules-load.service local-fs.target
+Before=desktop.service deskmuster.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/local/lib/deskmuster/memory

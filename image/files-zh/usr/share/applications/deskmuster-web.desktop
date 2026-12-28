@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=浏览器
+Comment=Chromium
+Exec=chromium
+Icon=chromium
+Path=/home/user/work
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+NoDisplay=false

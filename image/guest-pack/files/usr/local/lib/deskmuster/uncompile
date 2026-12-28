@@ -1,0 +1,4 @@
+#!/bin/sh
+# Discard possibly corrupt bytecode after a service crash. Preserve it on normal shutdown.
+case "${SERVICE_RESULT:-}" in exit-code|signal|core-dump) ;; *) exit 0 ;; esac
+find "${1:-/opt/noca-kit}" -name '*.pyc' -path '*/__pycache__/*' -type f -delete

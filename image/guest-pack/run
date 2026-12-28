@@ -1,0 +1,84 @@
+#!/bin/sh
+# Inside the guest chroot, /run/list gives the digest, mode, source and destination. Install the version last.
+# Verify and sync all temporary files before renaming any. The next boot can finish interrupted renames.
+export PATH=/usr/sbin:/usr/bin LC_ALL=C
+new=.deskmuster-new todo=
+stop() { while read -r _ _ _ to; do target; rm -f "$to$new"; done < /run/list; echo "old: $1"; exit 1; }
+sum() { set -- $(sha256sum "$1" 2>/dev/null); echo "${1:-}"; }
+# Preserve the Python version and account chosen when importing the computer.
+target() {
+  if [ "$to" = /usr/local/lib/python3.13/dist-packages/office_files.py ] && [ "$(readlink /usr/bin/python3)" = python3.12 ]; then
+    to=/usr/local/lib/python3.12/dist-packages/office_files.py
+  fi
+}
+account=user language=${1:-zh} zone=${2:-}
+if [ -e /etc/deskmuster/desktop ] || [ -L /etc/deskmuster/desktop ]; then
+  # Leave the imported desktop and its time zone alone.
+  language=zh zone=
+  # Match dm_machine. Reject symlinks and settings writable by regular users.
+  for part in /etc /etc/deskmuster /etc/deskmuster/desktop; do
+    [ ! -L "$part" ] && [ "$(stat -c %u "$part")" = 0 ] || stop 'unsafe desktop settings'
+    case "$(stat -c %a "$part")" in *[2367]?|*[2367]|'') stop 'unsafe desktop settings';; esac
+  done
+  [ -f /etc/deskmuster/desktop ] && [ "$(stat -c %h /etc/deskmuster/desktop)" = 1 ] || stop 'unsafe desktop settings'
+  IFS= read -r account < /etc/deskmuster/desktop || stop 'missing desktop account'
+  case "$account" in ''|root|[!a-z_]*|*[!a-z0-9_-]*) stop 'invalid desktop account';; esac
+  [ "${#account}" -le 32 ] || stop 'invalid desktop account'
+fi
+locale=C.UTF-8
+if [ "$language" = en ] && locale -a | grep -iqx 'en_US[.]utf8'; then locale=en_US.UTF-8; fi
+while read -r want mode name to; do
+  target
+  case "$name" in en-*) [ "$language" = en ] || continue;; esac
+  from=/run/files/$name
+  case "$to" in
+  /etc/default/locale|/etc/locale.conf|*/language.conf)
+    if [ "$locale" = en_US.UTF-8 ]; then
+      [ "$(sum "$from")" = "$want" ] || stop "damaged: $name"
+      sed 's/LANG=C[.]UTF-8/LANG=en_US.UTF-8/g' "$from" > /run/local || stop "cannot adapt $to"
+      from=/run/local
+      want=$(sum "$from")
+    fi;;
+  /etc/chromium.d/deskmuster|/etc/chromium/policies/managed/deskmuster.json|/etc/systemd/system/desktop.service.d/folders.conf)
+    if [ "$language" = en ]; then
+      [ "$(sum "$from")" = "$want" ] || stop "damaged: $name"
+      sed -e 's/--lang=zh-CN/--lang=en-US/g' \
+          -e 's|"DownloadDirectory": "[^"]*"|"DownloadDirectory": "/home/user/Downloads"|' \
+          -e 's|/bin/sh /usr/local/lib/deskmuster/folders|/usr/bin/python3 -IB /opt/noca-kit/guest/english_desktop.py|' \
+          "$from" > /run/local || stop "cannot adapt $to"
+      from=/run/local
+      want=$(sum "$from")
+    elif [ "$account" != user ]; then
+      [ "$(sum "$from")" = "$want" ] || stop "damaged: $name"
+      sed "s|/home/user/|/home/$account/|g" "$from" > /run/local || stop "cannot adapt $to"
+      from=/run/local
+      want=$(sum "$from")
+    fi;;
+  esac
+  rm -f "$to$new"
+  [ ! -L "$to" ] && [ "$(sum "$to")" = "$want" ] && [ "$(stat -c '%a %u %g' "$to")" = "$mode 0 0" ] && continue
+  mkdir -p "${to%/*}" && cat "$from" > "$to$new" && chmod "$mode" "$to$new" && chown 0:0 "$to$new" || stop "cannot write $to"
+  [ "$(sum "$to$new")" = "$want" ] || stop "damaged: $name"
+  todo="$todo $to"
+done < /run/list
+n=0
+if [ -n "$todo" ]; then
+  for to in $todo; do sync "$to$new" || stop "cannot sync $to"; done
+  for to in $todo; do mv -f "$to$new" "$to" || stop "cannot rename $to"; n=$((n + 1)); done
+  for to in $todo; do sync "${to%/*}" "$(dirname "${to%/*}")"; done
+fi
+# Whisker Menu shows the account's full name. Only change the exact entry
+# shipped in the base image. Keep custom names, login names and IDs intact.
+if [ "$language" = en ] && grep -qxFf /run/account-zh /etc/passwd 2>/dev/null; then
+  usermod --comment User user
+fi
+# Accept only names in the installed time zone database. An unknown zone
+# should not stop boot or change the last working setting.
+case "$zone" in ''|/*|*[!a-zA-Z0-9_+/-]*) ;;
+  *) file=/usr/share/zoneinfo/$zone
+     if [ -f "$file" ] && [ "$(head -c 4 "$file")" = TZif ] && [ "$(readlink /etc/localtime)" != "$file" ]; then
+       ln -sfnT "$file" /etc/localtime
+       printf '%s\n' "$zone" > /run/timezone && install -m 644 /run/timezone /etc/timezone
+     fi;;
+esac
+echo "ok $(cat /run/version), $n written"

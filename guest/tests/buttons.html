@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Local button rehearsal</title>
+<style>
+  body { font: 20px system-ui; text-align: center; margin: 15vh auto; }
+  button { font: inherit; font-size: 26px; min-width: 340px; padding: 24px; }
+</style>
+<h1>Local button rehearsal</h1>
+<p>All controls are inert. Only the counter below changes.</p>
+<form>
+  <p id="clue"></p>
+  <button type="button">Try it</button>
+</form>
+<p>Clicks on this button: <output>0</output></p>
+<script>
+  const button = document.querySelector('button'), counter = document.querySelector('output')
+  document.querySelector('form').onsubmit = event => event.preventDefault()
+  button.onclick = event => { event.preventDefault(); counter.value = String(+counter.value + 1) }
+  function show(label, clue, submit) {
+    button.textContent = label
+    button.type = submit ? 'submit' : 'button'
+    document.querySelector('#clue').textContent = clue
+    counter.value = '0'
+    const rect = button.getBoundingClientRect()
+    return [rect.left + rect.width / 2, rect.top + rect.height / 2]
+  }
+</script>
+</html>

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=文件
+Comment=打开工作文件夹
+Exec=thunar /home/user/work
+Icon=system-file-manager
+Path=/home/user/work
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+NoDisplay=false

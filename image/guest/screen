@@ -1,0 +1,9 @@
+#!/bin/sh
+# screen-size 2560x1440: switch the screen to this size, adding it if QEMU did not offer it.
+export DISPLAY=${DISPLAY:-:0}
+out=$(xrandr | awk '/ connected/ {print $1; exit}')
+w=${1%x*}; h=${1#*x}
+# QEMU has no real monitor behind it, so any size will do; the numbers only have to look like 60 Hz.
+xrandr | grep -q "^ *$1 " || { t=$((w + 160)); v=$((h + 30))
+  xrandr --newmode "$1" "$(awk "BEGIN {print $t * $v * 60 / 1e6}")" $w $((w + 48)) $((w + 80)) $t $h $((h + 3)) $((h + 8)) $v; xrandr --addmode "$out" "$1"; }
+xrandr --output "$out" --mode "$1"

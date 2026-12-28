@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><title>Scroll test</title>
+<!-- A page that scrolls on every frame. The strip at the top left carries the frame number: a white and a black
+     cell, then 16 bits (high first), then their inverse. The same strip is in the middle and at the bottom: if the three differ, the picture is torn. Cells are 8x16 real pixels. ?wait=SECONDS stands still first.
+     ?cycle=30 stands still for 30 s, scrolls for 2.5 s and so on; the title lists when each scrolling began (guest clock, ms). -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+canvas{position:fixed;left:0;z-index:2;display:block}#m{top:0}#m2{top:calc(50% - 8px)}#m3{bottom:0}
+#t{position:absolute;left:0;right:0;top:0;padding:24px 60px;font:15px/1.8 sans-serif;will-change:transform}
+h2{font-size:20px} img{width:100%} .b{display:inline-block;width:18%;height:90px;margin:6px 1% 6px 0;border-radius:6px}</style>
+<canvas id=m width=272 height=16></canvas><canvas id=m2 width=272 height=16></canvas><canvas id=m3 width=272 height=16></canvas><div id=t></div>
+<script>
+const q=new URLSearchParams(location.search), wait=+q.get('wait')||0, speed=+q.get('speed')||8;
+const s='At nine this morning, the team checked the December order. The paper, ink and folders matched the warehouse records. The quick brown fox jumps over the lazy dog 0123456789. ';
+let h='';for(let i=0;i<60;i++)h+=`<h2>Section ${i+1} Sample text</h2><p>${s.repeat(4)}</p>`+(i%3?'':[0,1,2,3,4].map(k=>`<span class=b style="background:linear-gradient(${k*40}deg,hsl(${i*37+k*50},70%,60%),hsl(${i*53},60%,40%))"></span>`).join(''));
+t.innerHTML=h; const all=[m,m2,m3].map(x=>x.getContext('2d')); let n=0,y=0; const times=[];
+function mark(v){let b=[1,0];for(let i=15;i>=0;i--)b.push(v>>i&1);for(let i=15;i>=0;i--)b.push(1-(v>>i&1));
+ for(const c of all)b.forEach((x,i)=>{c.fillStyle=x?'#fff':'#000';c.fillRect(i*8,0,8,16)})}
+mark(0);
+function frame(now){n=(n+1)&65535;y+=speed;if(y>t.offsetHeight-innerHeight)y=0;t.style.transform=`translateY(${-y}px)`;mark(n);times.push(now);
+ if(times.length%120==0){document.title=(119000/(now-times[times.length-120])).toFixed(1)+' fps'}requestAnimationFrame(frame)}
+const cycle=+q.get('cycle')||0, began=[];
+if(cycle){let until=0;const go=now=>{if(!until){until=now+2500;began.push(Math.round(performance.timeOrigin+performance.now()));}
+  n=(n+1)&65535;y+=speed;if(y>t.offsetHeight-innerHeight)y=0;t.style.transform=`translateY(${-y}px)`;mark(n);
+  if(now<until)requestAnimationFrame(go);else{until=0;document.title='T'+began.join(',');setTimeout(()=>requestAnimationFrame(go),cycle*1000)}};
+ setTimeout(()=>requestAnimationFrame(go),cycle*1000)}
+else setTimeout(()=>requestAnimationFrame(frame),wait*1000);
+</script>

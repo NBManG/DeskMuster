@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.cmd -text
+*.node -text
+*.png -text
+*.webp -text
+*.gif -text
+*.ico -text
+*.xlsx -text
+*.gz -text
+native/licenses/* -text
+# Packaging checks the exact bytes of upstream notices.
+native/licenses/*-COPYING whitespace=-trailing-space
+src/ui/fonts/* -text
+
+# Preserve kernel patch context and source indentation.
+image/driver/wait-for-host.patch whitespace=-space-before-tab,-trailing-space

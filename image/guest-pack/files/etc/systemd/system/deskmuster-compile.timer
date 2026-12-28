@@ -1,0 +1,6 @@
+[Unit]
+Description=Compile the DeskMuster programs once, a minute after the start
+
+[Timer]
+OnActiveSec=60
+AccuracySec=5

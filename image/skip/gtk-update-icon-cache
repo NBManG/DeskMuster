@@ -1,0 +1,3 @@
+#!/bin/sh
+# Very slow under fakeroot. setup.sh does it once at the end.
+exit 0
